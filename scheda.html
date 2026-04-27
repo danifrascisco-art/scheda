@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scheda">
+<meta name="theme-color" content="#0A0A0F">
+<title>La mia Scheda</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0A0A0F;
+    color: #E8E8E0;
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overscroll-behavior: none;
+  }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  /* Layout */
+  #app { max-width: 480px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0A0A0F 0%, #1A1A2E 50%, #0A0A0F 100%);
+    border-bottom: 1px solid #2A2A3A;
+    padding: 48px 20px 20px;
+    position: relative; overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,107,53,.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(167,139,250,.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-inner { position: relative; }
+  .header-eyebrow { font-size: 10px; letter-spacing: 4px; color: #555; text-transform: uppercase; margin-bottom: 6px; }
+  .header-title { font-size: 26px; font-weight: normal; color: #F0F0E8; margin-bottom: 4px; }
+  .header-title em { font-style: italic; }
+  .header-sub { font-size: 12px; color: #666; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pill { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 3px 10px; font-size: 10px; color: #999; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid #1E1E2E; background: #0D0D15; }
+  .tab-btn {
+    flex: 1; padding: 13px 6px; background: none; border: none;
+    border-bottom: 2px solid transparent;
+    color: #555; font-size: 11px; cursor: pointer; transition: all .2s;
+    font-family: inherit;
+  }
+  .tab-btn.active { color: #F0F0E8; }
+
+  /* Day selector */
+  .day-selector { display: flex; gap: 8px; padding: 14px 14px 10px; background: #0D0D15; }
+  .day-btn {
+    flex: 1; padding: 13px 4px; border-radius: 12px;
+    border: 1px solid #2A2A3A; background: rgba(255,255,255,.04);
+    color: #888; font-size: 11px; cursor: pointer; transition: all .2s;
+    text-align: center; font-family: inherit; line-height: 1.3;
+  }
+  .day-btn.active { border: none; color: #000; font-weight: bold; }
+  .day-btn-icon { font-size: 20px; margin-bottom: 5px; }
+  .day-btn-label { font-size: 12px; }
+  .day-btn-sub { font-size: 10px; opacity: .75; margin-top: 2px; }
+
+  /* Day header */
+  .day-header { margin: 14px 14px 16px; padding: 20px 18px; border-radius: 14px; }
+  .day-header-inner { display: flex; align-items: center; gap: 14px; }
+  .day-icon { font-size: 36px; flex-shrink: 0; }
+  .day-eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; color: #000 !important; opacity: 0.6; }
+  .day-title { font-size: 22px; font-weight: bold; line-height: 1.2; color: #000; }
+  .day-tag { font-size: 13px; color: #000; opacity: 0.55; margin-top: 6px; line-height: 1.5; }
+
+  /* Section label */
+  .section-label { font-size: 9px; letter-spacing: 3px; color: #444; text-transform: uppercase; margin-bottom: 10px; }
+
+  /* Exercise card */
+  .ex-card { background: #111118; border-radius: 12px; overflow: hidden; margin-bottom: 10px; transition: border-color .3s; border: 1px solid #1E1E2E; }
+  .ex-card.all-done { border-color: transparent; }
+  .ex-header { padding: 13px 14px; display: flex; gap: 10px; align-items: center; cursor: pointer; user-select: none; }
+  .ex-badge {
+    width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: bold;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 13px; font-weight: 600; color: #E8E8E0; margin-bottom: 3px; }
+  .ex-meta { font-size: 10px; color: #666; }
+  .ex-meta b { font-weight: bold; }
+  .ex-right { display: flex; align-items: center; gap: 8px; }
+  .ex-progress {
+    border-radius: 20px; padding: 3px 9px;
+    font-size: 10px; font-weight: bold; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .ex-arrow { color: #444; font-size: 11px; transition: transform .2s; }
+  .ex-arrow.open { transform: rotate(90deg); }
+
+  /* Tracker */
+  .tracker { border-top: 1px solid #1A1A25; background: #0D0D14; }
+  .tracker-note { padding: 8px 14px; font-size: 10px; color: #555; font-style: italic; border-bottom: 1px solid #161620; }
+  .tracker-pb { padding: 6px 14px; border-bottom: 1px solid #161620; }
+  .pb-badge { font-size: 10px; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.2); border-radius: 20px; padding: 2px 10px; color: #F59E0B; }
+  .tracker-sets { padding: 10px 14px 6px; }
+
+  .sets-header {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 44px;
+    gap: 6px; margin-bottom: 8px; align-items: center;
+  }
+  .sets-header-cell { font-size: 9px; color: #444; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+
+  .set-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 44px;
+    gap: 6px; align-items: center; margin-bottom: 8px;
+    transition: opacity .2s;
+  }
+  .set-row.done { opacity: .45; }
+
+  .set-badge {
+    height: 38px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: bold;
+  }
+  .set-input {
+    width: 100%; height: 38px; padding: 0 8px;
+    background: rgba(255,255,255,.05);
+    border-radius: 7px; color: #E8E8E0;
+    font-size: 15px; outline: none;
+    font-family: inherit; text-align: center;
+    -webkit-appearance: none;
+  }
+  .set-done {
+    height: 38px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: all .2s;
+    user-select: none;
+  }
+
+  /* Save row */
+  .save-row { padding: 8px 14px 12px; display: flex; gap: 8px; align-items: center; }
+  .save-btn {
+    flex: 1; padding: 9px; border-radius: 8px; border: none;
+    font-size: 11px; font-weight: bold; cursor: pointer;
+    letter-spacing: 1px; text-transform: uppercase; transition: all .3s;
+    font-family: inherit;
+  }
+  .history-btn {
+    padding: 9px 12px; border-radius: 8px; border: 1px solid #2A2A3A;
+    background: transparent; color: #666; font-size: 11px; cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* History */
+  .history-panel { border-top: 1px solid #1A1A25; padding: 12px 14px; }
+  .history-entry { margin-bottom: 8px; padding: 8px 10px; background: rgba(255,255,255,.03); border-radius: 8px; border: 1px solid #1A1A25; }
+  .history-entry-header { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .history-entry-date { font-size: 11px; color: #AAA; }
+  .history-entry-max { font-size: 10px; color: #F59E0B; }
+  .history-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .history-chip { padding: 3px 8px; border-radius: 5px; font-size: 10px; }
+
+  /* Stretching */
+  .stretch-box { background: rgba(255,255,255,.02); border: 1px solid #1E1E2E; border-radius: 12px; padding: 14px; }
+  .stretch-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .stretch-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .stretch-text { font-size: 11px; color: #999; line-height: 1.5; }
+
+  /* Muscle-up & Note tabs */
+  .tab-content { padding: 16px; }
+  .roadmap-card { background: #111118; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+  .roadmap-header { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .roadmap-phase { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; }
+  .roadmap-title { font-size: 14px; font-weight: bold; margin-top: 2px; }
+  .roadmap-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: #000; }
+  .roadmap-items { padding: 10px 14px; }
+  .roadmap-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+  .roadmap-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+  .roadmap-item-text { font-size: 12px; color: #BBB; }
+
+  .week-row { display: flex; align-items: center; background: rgba(255,255,255,.02); border: 1px solid #1A1A25; border-radius: 7px; padding: 9px 12px; margin-bottom: 5px; }
+  .week-day { font-size: 11px; color: #666; width: 80px; }
+  .week-type { font-size: 11px; flex: 1; }
+  .week-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .info-card { background: #111118; border: 1px solid #1E1E2E; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+  .info-item { padding: 7px 0; border-bottom: 1px solid #1A1A25; }
+  .info-item:last-child { border-bottom: none; }
+  .info-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #FF6B35; margin-bottom: 2px; }
+  .info-value { font-size: 12px; color: #CCC; }
+
+  .alert-box { border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .alert-title { font-size: 11px; font-weight: bold; margin-bottom: 6px; }
+  .alert-text { font-size: 11px; color: #AAA; line-height: 1.6; }
+
+  /* Install banner */
+  .install-banner {
+    background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.25);
+    border-radius: 12px; padding: 14px; margin: 14px;
+  }
+  .install-title { font-size: 12px; font-weight: bold; color: #A78BFA; margin-bottom: 6px; }
+  .install-text { font-size: 11px; color: #AAA; line-height: 1.7; }
+  .install-text b { color: #E8E8E0; }
+  .install-close {
+    margin-top: 10px; width: 100%; padding: 8px; border-radius: 8px;
+    border: 1px solid rgba(167,139,250,.3); background: transparent;
+    color: #A78BFA; font-size: 11px; cursor: pointer; font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const DAYS = [
+  {
+    id: 1, label: "Giorno 1", title: "PUSH + CORE", day: "Lunedì", color: "#FF6B35", rgb: "255,107,53", icon: "💪",
+    tag: "Petto · Spalle · Tricipiti · Core",
+    exercises: [
+      { name: "Panca Piana", sets: 4, reps: "8–10", rest: "90s", note: "Progressione carico ogni settimana" },
+      { name: "Shoulder Press (manubri)", sets: 3, reps: "10–12", rest: "75s", note: "Fase negativa lenta, 3 secondi" },
+      { name: "Croci ai Cavi / Pec Deck", sets: 3, reps: "12–15", rest: "60s", note: "Stretch completo in basso" },
+      { name: "Face Pull ai Cavi", sets: 3, reps: "15", rest: "60s", note: "🎯 Fondamentale per postura e spalle" },
+      { name: "Tricipiti ai Cavi (rope)", sets: 3, reps: "12–15", rest: "60s", note: "Gomiti fissi ai fianchi" },
+      { name: "Plank", sets: 3, reps: "40 sec", rest: "45s", note: "Corpo rigido, respira" },
+      { name: "Dead Bug", sets: 3, reps: "10/lato", rest: "45s", note: "Schiena a terra tutto il tempo" },
+    ],
+    stretching: [
+      "Petto: doorway stretch 2×30s/lato",
+      "Spalle anteriori: cross-body stretch 2×30s",
+      "Rotatori interni: band stretch 2×30s",
+      "Thoracic rotation: 2×10 reps/lato — postura!",
+      "Cat-cow: 2×10 reps — mobilità spinale",
+    ],
+  },
+  {
+    id: 2, label: "Giorno 2", title: "LOWER + ESPLOSIVITÀ", day: "Mercoledì", color: "#4ECDC4", rgb: "78,205,196", icon: "🦵",
+    tag: "Gambe · Glutei · Pliometria",
+    exercises: [
+      { name: "Squat", sets: 4, reps: "8–10", rest: "90s", note: "Talloni a terra, ginocchia fuori" },
+      { name: "Bulgarian Split Squat", sets: 3, reps: "10/lato", rest: "75s", note: "⚠️ Fondamentale per correggere l'asimmetria!" },
+      { name: "Romanian Deadlift", sets: 3, reps: "10–12", rest: "75s", note: "Schiena neutra, spingere i fianchi indietro" },
+      { name: "Leg Press", sets: 3, reps: "12–15", rest: "60s", note: "Piedi spalla-larghezza" },
+      { name: "Calf Raises (unilaterale)", sets: 4, reps: "15–20/lato", rest: "45s", note: "Bilancia eventuali asimmetrie" },
+      { name: "Box Jump / Squat Jump", sets: 4, reps: "6–8", rest: "90s", note: "🏀 Per schiacciare! Massima esplosività" },
+      { name: "Leg Raises + Russian Twist", sets: 3, reps: "12+20", rest: "60s", note: "Core completo a fine sessione" },
+    ],
+    stretching: [
+      "Hip flexors: pigeon pose 2×45s/lato",
+      "Quadricipiti: stretch in piedi 2×30s/lato",
+      "Catena posteriore: seated forward fold 2×45s",
+      "Hip 90/90: 2×45s/lato — fondamentale per asimmetria",
+      "World's greatest stretch: 5 reps/lato",
+    ],
+  },
+  {
+    id: 3, label: "Giorno 3", title: "PULL + FULL BODY", day: "Venerdì", color: "#A78BFA", rgb: "167,139,250", icon: "🏋️",
+    tag: "Schiena · Bicipiti · Sbarra · Simmetria",
+    exercises: [
+      { name: "Stacco da Terra", sets: 4, reps: "6–8", rest: "2 min", note: "Re degli esercizi per massa e postura" },
+      { name: "Lat Machine (presa larga)", sets: 4, reps: "8–10", rest: "90s", note: "Petto verso il basso, non dondolare" },
+      { name: "Single-Arm Row (manubrio)", sets: 3, reps: "10–12/lato", rest: "60s", note: "⚠️ Per correggere l'asimmetria della schiena" },
+      { name: "Curl con Bilanciere", sets: 3, reps: "10–12", rest: "60s", note: "" },
+      { name: "Negative Pull-Ups (sbarra)", sets: 3, reps: "5", rest: "90s", note: "⭐ Progressione muscle-up: scendi in 5 secondi" },
+      { name: "Dip alle Parallele", sets: 3, reps: "8–10", rest: "75s", note: "⭐ Base fondamentale per il muscle-up" },
+      { name: "Affondi alternati", sets: 3, reps: "10/lato", rest: "60s", note: "Per equilibrio e simmetria gambe" },
+    ],
+    stretching: [
+      "Lat: trazione su sbarra bassa 2×30s",
+      "Tricipiti overhead: 2×30s/lato",
+      "Petto: doorway stretch 2×30s",
+      "Child's pose + lat reach: 2×45s",
+      "Chest opener supino: 2×45s",
+      "Hip flexors: affondo basso 2×45s/lato",
+    ],
+  },
+];
+
+const MUSCLEUP = [
+  { phase: "Mese 1–2", title: "Costruisci la base", items: ["Scapular pulls alla sbarra","Inverted rows","Negative pull-ups (5s)","Dip assistiti"], color: "#FF6B35", rgb: "255,107,53" },
+  { phase: "Mese 2–3", title: "Prime trazioni", items: ["Pull-up assistito con elastico","Dip stretti","Ring rows","Hollow body hold"], color: "#4ECDC4", rgb: "78,205,196" },
+  { phase: "Mese 3–4", title: "Trazioni complete", items: ["Pull-up strict (chest to bar)","Dip profondi","False grip training","Muscle-up con elastico"], color: "#A78BFA", rgb: "167,139,250" },
+  { phase: "Mese 4+", title: "Muscle-Up!", items: ["Banded muscle-up","Transizione lenta","Muscle-up strict","Varianti (anelli, kipping)"], color: "#F59E0B", rgb: "245,158,11" },
+];
+
+// State
+let state = {
+  activeDay: 0,
+  activeTab: "scheda",
+  expandedEx: null,
+  viewingHistory: null,
+  logs: {},       // { "dayId:exIdx": [{kg,reps,done}] }
+  history: {},    // { "dayId:exIdx": [{week,date,sets}] }
+  saveStatus: {}, // { "dayId:exIdx": "saved"|null }
+  showInstall: !localStorage.getItem('install-dismissed'),
+};
+
+function getWeekKey() {
+  const now = new Date();
+  const jan1 = new Date(now.getFullYear(), 0, 1);
+  const week = Math.ceil(((now - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return `${now.getFullYear()}-W${week}`;
+}
+function lsLogKey(dayId, exIdx) { return `log:${dayId}:${exIdx}:${getWeekKey()}`; }
+function lsHistKey(dayId, exIdx) { return `hist:${dayId}:${exIdx}`; }
+function stateKey(dayId, exIdx) { return `${dayId}:${exIdx}`; }
+
+function emptyLog(n) { return Array.from({length: n}, () => ({kg:"", reps:"", done:false})); }
+
+function loadDayData(dayIdx) {
+  const day = DAYS[dayIdx];
+  day.exercises.forEach((ex, i) => {
+    const sk = stateKey(day.id, i);
+    // log
+    try {
+      const raw = localStorage.getItem(lsLogKey(day.id, i));
+      state.logs[sk] = raw ? JSON.parse(raw) : emptyLog(ex.sets);
+    } catch { state.logs[sk] = emptyLog(ex.sets); }
+    // history
+    try {
+      const raw = localStorage.getItem(lsHistKey(day.id, i));
+      state.history[sk] = raw ? JSON.parse(raw) : [];
+    } catch { state.history[sk] = []; }
+  });
+}
+
+function getLog(dayId, exIdx) {
+  const sk = stateKey(dayId, exIdx);
+  const day = DAYS.find(d => d.id === dayId);
+  return state.logs[sk] || emptyLog(day.exercises[exIdx].sets);
+}
+
+function saveLog(dayId, exIdx) {
+  const sk = stateKey(dayId, exIdx);
+  const log = getLog(dayId, exIdx);
+  // Save current week log
+  localStorage.setItem(lsLogKey(dayId, exIdx), JSON.stringify(log));
+  // Update history
+  const hist = state.history[sk] || [];
+  const entry = { week: getWeekKey(), date: new Date().toLocaleDateString("it-IT"), sets: log };
+  const updated = hist.filter(h => h.week !== entry.week);
+  updated.unshift(entry);
+  const trimmed = updated.slice(0, 8);
+  state.history[sk] = trimmed;
+  localStorage.setItem(lsHistKey(dayId, exIdx), JSON.stringify(trimmed));
+  // Feedback
+  state.saveStatus[sk] = "saved";
+  render();
+  setTimeout(() => { state.saveStatus[sk] = null; render(); }, 2000);
+}
+
+function bestKg(dayId, exIdx) {
+  const hist = state.history[stateKey(dayId, exIdx)] || [];
+  let best = 0;
+  hist.forEach(e => e.sets.forEach(s => { const v = parseFloat(s.kg); if (!isNaN(v) && v > best) best = v; }));
+  return best > 0 ? best : null;
+}
+
+// Render
+function render() {
+  document.getElementById('app').innerHTML = buildHTML();
+  attachEvents();
+}
+
+function buildHTML() {
+  const day = DAYS[state.activeDay];
+  return `
+    ${state.showInstall ? buildInstallBanner() : ''}
+    ${buildHeader(day)}
+    ${buildTabs(day)}
+    ${state.activeTab === 'scheda' ? buildScheda(day) : ''}
+    ${state.activeTab === 'muscleup' ? buildMuscleUp() : ''}
+    ${state.activeTab === 'note' ? buildNote() : ''}
+  `;
+}
+
+function buildInstallBanner() {
+  return `
+  <div class="install-banner">
+    <div class="install-title">📲 Aggiungila alla Home!</div>
+    <div class="install-text">
+      Per usarla senza riaprire la chat:<br>
+      Tocca <b>Condividi</b> (il quadratino con la freccia ↑) in Safari,<br>
+      poi <b>"Aggiungi a schermata Home"</b>.<br>
+      Avrai un'icona come una vera app! ✅
+    </div>
+    <button class="install-close" onclick="dismissInstall()">Ho capito, non mostrare più</button>
+  </div>`;
+}
+
+function buildHeader(day) {
+  return `
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-eyebrow">Piano personalizzato</div>
+      <h1 class="header-title">La tua <em style="color:${day.color}">Scheda</em></h1>
+      <div class="header-sub">3 giorni · Palestra attrezzata · Principiante</div>
+      <div class="pills">
+        <span class="pill">📈 Massa</span>
+        <span class="pill">🧘 Postura</span>
+        <span class="pill">🏋️ Muscle-up</span>
+        <span class="pill">🏀 Schiacciare</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildTabs(day) {
+  const tabs = [{id:'scheda',label:'📋 Scheda'},{id:'muscleup',label:'🏋️ Sbarra'},{id:'note',label:'📝 Note'}];
+  return `
+  <div class="tabs">
+    ${tabs.map(t => `
+      <button class="tab-btn ${state.activeTab===t.id?'active':''}"
+        style="${state.activeTab===t.id?`border-bottom:2px solid ${day.color};`:''}"
+        onclick="setTab('${t.id}')">${t.label}</button>
+    `).join('')}
+  </div>`;
+}
+
+function buildScheda(day) {
+  return `
+  <div>
+    ${buildDaySelector(day)}
+    ${buildDayHeader(day)}
+    <div style="padding:0 14px">
+      <div class="section-label">Esercizi + Tracker</div>
+      ${day.exercises.map((ex, i) => buildExCard(day, ex, i)).join('')}
+      ${buildStretching(day)}
+    </div>
+  </div>`;
+}
+
+function buildDaySelector(activeDay) {
+  return `
+  <div class="day-selector">
+    ${DAYS.map((d, i) => `
+      <button class="day-btn ${i===state.activeDay?'active':''}"
+        style="${i===state.activeDay?`background:${d.color};`:''}"
+        onclick="setDay(${i})">
+        <div class="day-btn-icon">${d.icon}</div>
+        <div class="day-btn-label">Allenamento ${i+1}</div>
+      </button>
+    `).join('')}
+  </div>`;
+}
+
+function buildDayHeader(day) {
+  const idx = DAYS.indexOf(day);
+  return `
+  <div class="day-header" style="background:linear-gradient(135deg,rgba(${day.rgb},.25) 0%,rgba(${day.rgb},.1) 100%);border:1px solid rgba(${day.rgb},.35)">
+    <div class="day-header-inner">
+      <span class="day-icon">${day.icon}</span>
+      <div>
+        <div class="day-eyebrow">Allenamento ${idx+1}</div>
+        <div class="day-title">${day.title}</div>
+        <div class="day-tag">${day.tag}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildExCard(day, ex, exIdx) {
+  const sk = stateKey(day.id, exIdx);
+  const log = getLog(day.id, exIdx);
+  const done = log.filter(s => s.done).length;
+  const total = ex.sets;
+  const allDone = done === total;
+  const expanded = state.expandedEx === exIdx;
+  const hist = state.history[sk] || [];
+  const pb = bestKg(day.id, exIdx);
+  const saveS = state.saveStatus[sk];
+
+  const badgeStyle = allDone
+    ? `background:${day.color};color:#000;font-size:13px;`
+    : `background:rgba(${day.rgb},.15);border:1px solid rgba(${day.rgb},.3);color:${day.color};`;
+
+  const progressStyle = allDone
+    ? `background:rgba(${day.rgb},.2);border-color:rgba(${day.rgb},.3);color:${day.color};`
+    : `background:rgba(255,255,255,.05);border-color:rgba(${day.rgb},.2);color:#666;`;
+
+  return `
+  <div class="ex-card ${allDone?'all-done':''}" style="${allDone?`border:1px solid rgba(${day.rgb},.4);`:''}">
+    <div class="ex-header" onclick="toggleEx(${exIdx})">
+      <div class="ex-badge" style="${badgeStyle}">${allDone?'✓':exIdx+1}</div>
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-meta"><b style="color:${day.color}">${ex.sets}</b> serie · <b style="color:${day.color}">${ex.reps}</b> rip. · ⏱${ex.rest}</div>
+      </div>
+      <div class="ex-right">
+        <div class="ex-progress" style="${progressStyle}">${done}/${total}</div>
+        <div class="ex-arrow ${expanded?'open':''}">▶</div>
+      </div>
+    </div>
+    ${expanded ? buildTracker(day, ex, exIdx, log, pb, hist, saveS) : ''}
+  </div>`;
+}
+
+function buildTracker(day, ex, exIdx, log, pb, hist, saveS) {
+  const sk = stateKey(day.id, exIdx);
+  return `
+  <div class="tracker">
+    ${ex.note ? `<div class="tracker-note">${ex.note}</div>` : ''}
+    ${pb ? `<div class="tracker-pb"><span class="pb-badge">🏆 Miglior carico: ${pb} kg</span></div>` : ''}
+    <div class="tracker-sets">
+      <div class="sets-header">
+        <div></div>
+        <div class="sets-header-cell">KG</div>
+        <div class="sets-header-cell">Rip.</div>
+        <div class="sets-header-cell">✓</div>
+      </div>
+      ${log.map((s, sIdx) => `
+        <div class="set-row ${s.done?'done':''}">
+          <div class="set-badge" style="${s.done?`background:rgba(${day.rgb},.2);border:1px solid rgba(${day.rgb},.2);color:${day.color};`:`background:rgba(255,255,255,.04);border:1px solid rgba(${day.rgb},.2);color:#555;`}">S${sIdx+1}</div>
+          <input class="set-input" type="number" inputmode="decimal" placeholder="kg"
+            style="border:1px solid rgba(${day.rgb},.2);"
+            value="${s.kg}"
+            oninput="updateSet(${exIdx},${sIdx},'kg',this.value)">
+          <input class="set-input" type="number" inputmode="numeric" placeholder="rip."
+            style="border:1px solid rgba(${day.rgb},.2);"
+            value="${s.reps}"
+            oninput="updateSet(${exIdx},${sIdx},'reps',this.value)">
+          <div class="set-done" onclick="toggleDone(${exIdx},${sIdx})"
+            style="${s.done?`background:${day.color};`:`background:rgba(255,255,255,.04);border:1px solid rgba(${day.rgb},.3);`}">
+            ${s.done?'✓':''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="save-row">
+      <button class="save-btn"
+        style="${saveS==='saved'?`background:rgba(${day.rgb},.3);color:${day.color};`:`background:rgba(${day.rgb},.15);color:${day.color};`}"
+        onclick="doSave(${exIdx})">
+        ${saveS==='saved'?'✓ Salvato!':'💾 Salva'}
+      </button>
+      ${hist.length>0?`<button class="history-btn" onclick="toggleHistory(${exIdx})">📊 Storico</button>`:''}
+    </div>
+    ${state.viewingHistory===exIdx && hist.length>0 ? buildHistory(day, hist) : ''}
+  </div>`;
+}
+
+function buildHistory(day, hist) {
+  return `
+  <div class="history-panel">
+    <div class="section-label" style="margin-bottom:8px">Storico sessioni</div>
+    ${hist.map(entry => {
+      const maxKg = Math.max(...entry.sets.map(s => parseFloat(s.kg)||0));
+      return `
+      <div class="history-entry">
+        <div class="history-entry-header">
+          <span class="history-entry-date">${entry.date}</span>
+          ${maxKg>0?`<span class="history-entry-max">max ${maxKg} kg</span>`:''}
+        </div>
+        <div class="history-chips">
+          ${entry.sets.map(s => `
+            <div class="history-chip" style="${s.done?`background:rgba(${day.rgb},.15);border:1px solid rgba(${day.rgb},.3);color:${day.color};`:`background:rgba(255,255,255,.03);border:1px solid rgba(${day.rgb},.1);color:#555;`}">
+              ${s.done?`${s.kg||'–'}kg × ${s.reps||'–'}`:'–'}
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function buildStretching(day) {
+  return `
+  <div style="margin-top:24px;margin-bottom:24px">
+    <div class="section-label">🧘 Stretching posturale (10–15 min)</div>
+    <div class="stretch-box">
+      ${day.stretching.map((s, i) => `
+        <div class="stretch-item" style="${i<day.stretching.length-1?'border-bottom:1px solid #1A1A25;':''}">
+          <div class="stretch-dot" style="background:${day.color}"></div>
+          <div class="stretch-text">${s}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function buildMuscleUp() {
+  return `
+  <div class="tab-content">
+    <div style="margin-bottom:18px">
+      <div class="section-label">Roadmap</div>
+      <div style="font-size:19px;font-weight:bold">Verso il <em style="color:#A78BFA">Muscle-Up</em></div>
+      <div style="font-size:11px;color:#666;margin-top:4px">4–6 mesi di lavoro progressivo</div>
+    </div>
+    ${MUSCLEUP.map((step, i) => `
+      <div class="roadmap-card" style="border:1px solid rgba(${step.rgb},.25)">
+        <div class="roadmap-header" style="background:rgba(${step.rgb},.1)">
+          <div>
+            <div class="roadmap-phase" style="color:${step.color}">${step.phase}</div>
+            <div class="roadmap-title">${step.title}</div>
+          </div>
+          <div class="roadmap-num" style="background:${step.color}">${i+1}</div>
+        </div>
+        <div class="roadmap-items">
+          ${step.items.map(item => `
+            <div class="roadmap-item">
+              <div class="roadmap-dot" style="background:${step.color}"></div>
+              <div class="roadmap-item-text">${item}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <div class="alert-box" style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2)">
+      <div class="alert-title" style="color:#A78BFA">💡 Regola d'oro</div>
+      <div class="alert-text">Devi riuscire a fare almeno <strong style="color:#E8E8E0">8–10 trazioni strict</strong> e <strong style="color:#E8E8E0">10 dip</strong> prima di tentare il muscle-up completo.</div>
+    </div>
+  </div>`;
+}
+
+function buildNote() {
+  const week = [
+    {day:"Lunedì",type:"Push + Core",color:"#FF6B35"},
+    {day:"Martedì",type:"Riposo attivo",color:"#333"},
+    {day:"Mercoledì",type:"Lower + Esplosività",color:"#4ECDC4"},
+    {day:"Giovedì",type:"Riposo",color:"#333"},
+    {day:"Venerdì",type:"Pull + Full Body",color:"#A78BFA"},
+    {day:"Sabato",type:"Riposo",color:"#333"},
+    {day:"Domenica",type:"Riposo completo",color:"#333"},
+  ];
+  const nutrition = [
+    {label:"Surplus calorico",value:"+200–300 kcal/giorno"},
+    {label:"Proteine",value:"1.6–2g per kg di peso"},
+    {label:"Carboidrati",value:"Prima e dopo l'allenamento"},
+    {label:"Idratazione",value:"2–3L di acqua al giorno"},
+    {label:"Sonno",value:"7–9 ore — il muscolo cresce qui!"},
+  ];
+  return `
+  <div class="tab-content">
+    <div style="margin-bottom:18px">
+      <div class="section-label">Struttura settimanale</div>
+      ${week.map(d => `
+        <div class="week-row">
+          <div class="week-day">${d.day}</div>
+          <div class="week-type" style="color:${d.color==='#333'?'#444':'#CCC'}">${d.type}</div>
+          <div class="week-dot" style="background:${d.color}"></div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="section-label">🍽️ Nutrizione</div>
+      <div class="info-card">
+        ${nutrition.map(n => `
+          <div class="info-item">
+            <div class="info-label">${n.label}</div>
+            <div class="info-value">${n.value}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="alert-box" style="background:rgba(78,205,196,.08);border:1px solid rgba(78,205,196,.2);margin-bottom:12px">
+      <div class="alert-title" style="color:#4ECDC4">⚠️ Asimmetria</div>
+      <div class="alert-text">Inizia sempre dal <strong style="color:#E8E8E0">lato più debole</strong> negli esercizi unilaterali e usa lo stesso carico per entrambi i lati.</div>
+    </div>
+    <div class="alert-box" style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2)">
+      <div class="alert-title" style="color:#F59E0B">📈 Progressione</div>
+      <div class="alert-text">Aggiungi <strong style="color:#E8E8E0">1–2 kg</strong> ogni settimana agli esercizi principali. Usa il tracker per monitorare i progressi!</div>
+    </div>
+  </div>`;
+}
+
+// Event handlers
+function attachEvents() {}
+
+function setTab(tab) { state.activeTab = tab; render(); }
+
+function setDay(idx) {
+  state.activeDay = idx;
+  state.expandedEx = null;
+  state.viewingHistory = null;
+  loadDayData(idx);
+  render();
+}
+
+function toggleEx(exIdx) {
+  state.expandedEx = state.expandedEx === exIdx ? null : exIdx;
+  state.viewingHistory = null;
+  render();
+}
+
+function toggleHistory(exIdx) {
+  state.viewingHistory = state.viewingHistory === exIdx ? null : exIdx;
+  render();
+}
+
+function updateSet(exIdx, sIdx, field, value) {
+  const day = DAYS[state.activeDay];
+  const sk = stateKey(day.id, exIdx);
+  if (!state.logs[sk]) state.logs[sk] = emptyLog(day.exercises[exIdx].sets);
+  state.logs[sk][sIdx][field] = value;
+  // No full re-render — just update badge counts
+  updateProgressBadge(day, exIdx);
+}
+
+function updateProgressBadge(day, exIdx) {
+  // Lightweight update: just refresh the progress badge without full render
+  const sk = stateKey(day.id, exIdx);
+  const log = state.logs[sk] || [];
+  const done = log.filter(s => s.done).length;
+  const total = day.exercises[exIdx].sets;
+  const badge = document.querySelector(`[data-progress="${exIdx}"]`);
+  if (badge) badge.textContent = `${done}/${total}`;
+}
+
+function toggleDone(exIdx, sIdx) {
+  const day = DAYS[state.activeDay];
+  const sk = stateKey(day.id, exIdx);
+  if (!state.logs[sk]) state.logs[sk] = emptyLog(day.exercises[exIdx].sets);
+  state.logs[sk][sIdx].done = !state.logs[sk][sIdx].done;
+  render();
+}
+
+function doSave(exIdx) {
+  const day = DAYS[state.activeDay];
+  saveLog(day.id, exIdx);
+}
+
+function dismissInstall() {
+  localStorage.setItem('install-dismissed', '1');
+  state.showInstall = false;
+  render();
+}
+
+// Init
+loadDayData(0);
+render();
+</script>
+</body>
+</html>
